@@ -10,6 +10,9 @@ export class Gameboard {
     }
   }
   place(ship, x, y, direction) {
+    if (x + ship.length > 10 || y + ship.length > 10) {
+      return false;
+    }
     for (let i = 0; i < ship.length; i++) {
       if (direction === "horizontal") {
         if (this.board[x][y + i]) {
@@ -27,15 +30,23 @@ export class Gameboard {
     return true;
   }
   receiveAttack(x, y) {
-    if (this.board[x][y]) {
+    //repeated location
+    if (this.board[x][y] === "hit" || this.board[x][y] === "miss") {
+      return "invalid";
+    }
+    //ship is there
+    else if (this.board[x][y]) {
       this.board[x][y].hit();
       if (this.board[x][y].isSunk()) {
         this.checkLost();
         return "sunk";
       } else {
+        this.board[x][y] = "hit";
         return "hit";
       }
-    } else {
+    }
+    //nothing is there
+    else {
       this.board[x][y] = "miss";
       return "miss";
     }

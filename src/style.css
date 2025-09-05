@@ -63,10 +63,10 @@ h1 {
   color: #888;
 }
 
-button {
+.cell {
   border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
+  border: 1px solid;
+  padding: 1.2em 1.2em;
   font-size: 1em;
   font-weight: 500;
   font-family: inherit;
@@ -74,11 +74,11 @@ button {
   cursor: pointer;
   transition: border-color 0.25s;
 }
-button:hover {
+.cell:hover {
   border-color: #646cff;
 }
-button:focus,
-button:focus-visible {
+.cell:focus,
+.cell:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
 }
 
@@ -93,4 +93,20 @@ button:focus-visible {
   button {
     background-color: #f9f9f9;
   }
+}
+
+.grid {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  grid: 1fr / repeat(10, 1fr);
+}
+.hit {
+  background-color: red;
+}
+.miss {
+  background-color: grey;
+}
+.sunk {
+  background-color: green;
 }
