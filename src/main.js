@@ -67,18 +67,14 @@ function setupGame() {
   });
 }
 function randomizeBoard(player) {
-  for (let i = 0; i < 5; ) {
-    const x = Math.floor(Math.random() * 10);
-    const y = Math.floor(Math.random() * 10);
+  const ships = [1, 1, 1, 1, 2, 2, 2, 3, 3, 4];
+  ships.forEach((length) => {
+    const x = Math.floor(Math.random() * (10 - length));
+    const y = Math.floor(Math.random() * (10 - length));
     const direction = Math.random() < 0.5 ? "horizontal" : "vertical";
-    const length = Math.floor(Math.random() * 5) + 2;
     const ship = new Ship(length);
-
-    const success = player.gameboard.place(ship, x, y, direction);
-    if (success) {
-      i++;
-    }
-  }
+    player.gameboard.place(ship, x, y, direction);
+  });
 }
 setup();
 setupGame();
