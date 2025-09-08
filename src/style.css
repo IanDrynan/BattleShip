@@ -107,6 +107,10 @@ h1 {
 .miss {
   background-color: grey;
 }
-.sunk {
+#player-board .ship {
   background-color: green;
+
+  .hit {
+    background-color: red;
+  }
 }

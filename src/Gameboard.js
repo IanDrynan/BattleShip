@@ -38,7 +38,7 @@ export class Gameboard {
     else if (this.board[x][y]) {
       this.board[x][y].hit();
       if (this.board[x][y].isSunk()) {
-        this.checkLost();
+        this.board[x][y] = "hit";
         return "sunk";
       } else {
         this.board[x][y] = "hit";

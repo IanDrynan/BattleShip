@@ -23,13 +23,15 @@
 // setupCounter(document.querySelector('#counter'))
 import "./style.css";
 import { Player } from "./Player.js";
-import { setup } from "./domManager.js";
+import {
+  setupDom,
+  showShipsOnPlayerBoard,
+  gameEnd,
+  addClassFromAttack,
+} from "./domManager.js";
 import { Ship } from "./Ship.js";
 
-const player = new Player("Player 1");
-const enemy = new Player("Enemy");
-
-function setupGame() {
+function setupListeners(player, enemy) {
   const enemyBoard = document.querySelector("#enemy-board");
   const playerBoard = document.querySelector("#player-board");
 
@@ -38,47 +40,94 @@ function setupGame() {
     if (target.classList.contains("cell")) {
       const x = target.getAttribute("data-x");
       const y = target.getAttribute("data-y");
-      console.log(`Enemy cell clicked at (${x}, ${y})`);
       const result = enemy.gameboard.receiveAttack(x, y);
-      if (result === "hit") {
-        target.classList.add("hit");
-      } else if (result === "miss") {
-        target.classList.add("miss");
-      } else if (result === "sunk") {
-        target.classList.add("sunk");
+      if (result === "invalid") {
+        return;
+      } else {
+        addClassFromAttack(result, x, y, enemyBoard);
+        if (result === "sunk" && enemy.gameboard.checkLost()) {
+          gameEnd(player);
+          newGame();
+          return;
+        }
+        computerTurn();
       }
     }
   });
-  playerBoard.addEventListener("click", (event) => {
-    const target = event.target;
-    if (target.classList.contains("cell")) {
-      const x = target.getAttribute("data-x");
-      const y = target.getAttribute("data-y");
-      console.log(`Player cell clicked at (${x}, ${y})`);
-      const result = player.gameboard.receiveAttack(x, y);
-      if (result === "hit") {
-        target.classList.add("hit");
-      } else if (result === "miss") {
-        target.classList.add("miss");
-      } else if (result === "sunk") {
-        target.classList.add("sunk");
-      }
-    }
-  });
+  //   playerBoard.addEventListener("click", (event) => {
+  //     const target = event.target;
+  //     if (target.classList.contains("cell")) {
+  //       const x = target.getAttribute("data-x");
+  //       const y = target.getAttribute("data-y");
+  //       const result = player.gameboard.receiveAttack(x, y);
+
+  //       if (result === "hit") {
+  //         target.classList.add("hit");
+  //       } else if (result === "miss") {
+  //         target.classList.add("miss");
+  //       } else if (result === "sunk") {
+  //         target.classList.add("hit");
+  //         target.classList.add("sunk");
+  //         if (player.gameboard.checkLost()) {
+  //           gameEnd(enemy);
+  //         }
+  //       }
+  //     }
+  //   });
 }
 function randomizeBoard(player) {
-  const ships = [1, 1, 1, 1, 2, 2, 2, 3, 3, 4];
+  // const ships = [4, 3, 3, 2, 2, 2, 1, 1, 1, 1];
+  const ships = [1];
   ships.forEach((length) => {
-    const x = Math.floor(Math.random() * (10 - length));
-    const y = Math.floor(Math.random() * (10 - length));
+    let x = Math.floor(Math.random() * (10 - length));
+    let y = Math.floor(Math.random() * (10 - length));
     const direction = Math.random() < 0.5 ? "horizontal" : "vertical";
     const ship = new Ship(length);
-    player.gameboard.place(ship, x, y, direction);
+    let count = 10;
+    while (count > 0) {
+      count = count - 1;
+      if (player.gameboard.place(ship, x, y, direction)) {
+        break;
+      } else {
+        x = Math.floor(Math.random() * (10 - length));
+        y = Math.floor(Math.random() * (10 - length));
+      }
+    }
   });
 }
-setup();
-setupGame();
-randomizeBoard(player);
-randomizeBoard(enemy);
-console.log(player.gameboard);
-console.log(enemy.gameboard);
+function computerTurn() {
+  let x = Math.floor(Math.random() * 10);
+  let y = Math.floor(Math.random() * 10);
+  const result = player.gameboard.receiveAttack(x, y);
+  const playerBoard = document.querySelector("#player-board");
+  const target = playerBoard.querySelector(
+    `.cell[data-x="${x}"][data-y="${y}"]`
+  );
+  if (result === "invalid") {
+    computerTurn();
+  } else if (result === "hit") {
+    target.classList.add("hit");
+  } else if (result === "miss") {
+    target.classList.add("miss");
+  } else if (result === "sunk") {
+    target.classList.add("hit");
+    target.classList.add("sunk");
+    if (player.gameboard.checkLost()) {
+      gameEnd(enemy);
+    }
+  }
+}
+function newGame() {
+  const player = new Player("Player 1");
+  const enemy = new Player("Enemy");
+  setupDom();
+  setupListeners(player, enemy);
+  randomizeBoard(player);
+  randomizeBoard(enemy);
+  showShipsOnPlayerBoard(player.gameboard.board);
+  console.log(enemy.gameboard.board);
+}
+function main() {
+  newGame();
+}
+main();
