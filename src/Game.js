@@ -1,17 +1,19 @@
 import { Player } from "./Player.js";
 import { Ship } from "./Ship.js";
-import {
-  setupDom,
-  showShipsOnPlayerBoard,
-  gameEnd,
-  addClassFromAttack,
-} from "./domManager.js";
+import { gameEnd, addClassFromAttack } from "./domManager.js";
 
 export class Game {
   constructor() {
     this.player = new Player("player");
     this.enemy = new Player("enemy");
-    this.newGame();
+    this.availableAttacks = [];
+    for (let i = 0; i < 10; i++) {
+      for (let j = 0; j < 10; j++) {
+        this.availableAttacks.push([i, j]);
+      }
+    }
+    this.randomizeBoard(this.player);
+    this.randomizeBoard(this.enemy);
   }
 
   randomizeBoard(player) {
@@ -44,23 +46,19 @@ export class Game {
     addClassFromAttack(result, x, y, this.player.name);
     if (this.player.gameboard.checkLost()) {
       gameEnd(this.enemy);
-      newGame();
-      return;
     }
-  }
-  newGame() {
-    setupDom();
-    this.availableAttacks = [];
-    for (let i = 0; i < 10; i++) {
-      for (let j = 0; j < 10; j++) {
-        this.availableAttacks.push([i, j]);
-      }
-    }
-    this.randomizeBoard(this.player);
-    this.randomizeBoard(this.enemy);
-    showShipsOnPlayerBoard(this.player.gameboard.board);
   }
   sendAttack(x, y) {
-    return this.enemy.gameboard.receiveAttack(x, y);
+    const result = this.enemy.gameboard.receiveAttack(x, y);
+
+    if (result === "invalid") {
+      return "invalid";
+    }
+    if (this.enemy.gameboard.checkLost()) {
+      gameEnd(this.player);
+    }
+    addClassFromAttack(result, x, y, this.enemy.name);
+    this.computerTurn();
+    return result;
   }
 }

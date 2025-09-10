@@ -1,5 +1,5 @@
 import "./style.css";
-import { addClassFromAttack } from "./domManager.js";
+import { setupDom, showShipsOnPlayerBoard } from "./domManager.js";
 import { Game } from "./Game.js";
 
 function setupListeners(game) {
@@ -10,23 +10,22 @@ function setupListeners(game) {
     if (target.classList.contains("cell")) {
       const x = target.getAttribute("data-x");
       const y = target.getAttribute("data-y");
-      const result = game.sendAttack(x, y);
-      if (result === "invalid") {
-        return;
-      } else {
-        addClassFromAttack(result, x, y, "enemy");
-        game.computerTurn();
-      }
+      game.sendAttack(x, y);
     }
   });
 
   const newGameButton = document.querySelector("#new-game");
   newGameButton.addEventListener("click", () => {
-    main();
+    newGame();
   });
 }
-function main() {
+function newGame() {
   const game = new Game();
+  setupDom();
   setupListeners(game);
+  showShipsOnPlayerBoard(game.player.gameboard.board);
+}
+function main() {
+  newGame();
 }
 main();
