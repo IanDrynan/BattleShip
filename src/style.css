@@ -107,10 +107,11 @@ h1 {
 .miss {
   background-color: grey;
 }
-#player-board .ship {
-  background-color: green;
-
-  .hit {
+#player-board {
+  .ship {
+    background-color: green;
+  }
+  .ship.hit {
     background-color: red;
   }
 }
