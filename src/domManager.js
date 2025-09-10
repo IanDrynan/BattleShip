@@ -1,7 +1,8 @@
 export function setupDom() {
   const app = document.querySelector("#app");
   app.innerHTML = `
-  <div>
+  <div id="game">
+    <h1>BattleShip</h1>
     <div class="board" id="enemy-board">Enemys Board
       <div class="grid">
       </div>
@@ -10,6 +11,7 @@ export function setupDom() {
       <div class="grid">
       </div>
     </div>
+    <button id="new-game">New Game</button>
   </div>
 `;
 
@@ -44,7 +46,8 @@ export function showShipsOnPlayerBoard(board) {
 export function gameEnd(winner) {
   alert(`${winner.name} has won!`);
 }
-export function addClassFromAttack(result, x, y, board) {
+export function addClassFromAttack(result, x, y, playerName) {
+  const board = document.querySelector(`#${playerName}-board`);
   const cell = board.querySelector(`.cell[data-x="${x}"][data-y="${y}"]`);
   if (result === "hit") {
     cell.classList.add("hit");
